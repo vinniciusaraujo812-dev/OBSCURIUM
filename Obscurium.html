@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>OBSCURIUM</title>
+<style>
+body{margin:0;overflow:hidden;background:#000;font-family:Arial}
+#hud{position:fixed;top:10px;left:0;right:0;text-align:center;color:#fff;font-size:22px;text-shadow:2px 2px #000;z-index:2}
+#msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:32px;text-align:center;background:rgba(0,0,0,.7);z-index:3}
+.btn{position:fixed;bottom:20px;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.25);color:#fff;font-size:28px;border:2px solid #fff;z-index:2}
+#frente{left:20px}#tras{left:110px}
+</style></head><body>
+<div id="hud">🔑 0/5 &nbsp; OBSCURIUM</div>
+<div id="msg">OBSCURIUM<br><small style="font-size:18px">A única saída é sobreviver<br>Toque para começar</small></div>
+<button class="btn" id="frente">▲</button><button class="btn" id="tras">▼</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+let scene=new THREE.Scene(); scene.fog=new THREE.Fog(0x000000,1,18);
+let camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,100);
+let renderer=new THREE.WebGLRenderer(); renderer.setSize(innerWidth,innerHeight);
+document.body.appendChild(renderer.domElement);
+camera.position.set(0,1.6,8);
+
+let luz=new THREE.SpotLight(0xfff2cc,2,20,.6,.4); scene.add(luz); scene.add(luz.target);
+scene.add(new THREE.AmbientLight(0x222233,.6));
+
+// chão
+let chao=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:0x333333}));
+chao.rotation.x=-Math.PI/2; scene.add(chao);
+
+// paredes: salas quadradas (x,z,largura,profundidade)
+let paredes=[];
+function parede(x,z,w,d){
+  let m=new THREE.Mesh(new THREE.BoxGeometry(w,3,d),new THREE.MeshStandardMaterial({color:0x555566}));
+  m.position.set(x,1.5,z); scene.add(m); paredes.push(m);
+}
+// contorno da casa
+parede(0,-10,22,1); parede(0,10,22,1); parede(-10,0,1,22); parede(10,0,1,22);
+// divisórias com vãos (portas)
+parede(-6,-3,8,1); parede(6,-3,8,1);
+parede(-6,4,8,1);  parede(6,4,8,1);
+parede(-3,-6.5,1,7); parede(3,0.5,1,7);
+
+// porta de saída
+let saida=new THREE.Mesh(new THREE.BoxGeometry(2,3,.3),new THREE.MeshStandardMaterial({color:0x8b0000}));
+saida.position.set(0,1.5,-9.4); scene.add(saida);
+
+// chaves
+let chaves=[];
+[[-8,-8],[8,-8],[-8,1],[8,7],[0,-6]].forEach(p=>{
+  let k=new THREE.Mesh(new THREE.TorusGeometry(.25,.08,8,16),new THREE.MeshStandardMaterial({color:0xffd700,emissive:0x664400}));
+  k.position.set(p[0],1,p[1]); scene.add(k); chaves.push(k);
+});
+
+// Guardião (cubo alto e escuro por enquanto)
+let guardiao=new THREE.Mesh(new THREE.BoxGeometry(.8,2.4,.8),new THREE.MeshStandardMaterial({color:0x111111}));
+guardiao.position.set(8,1.2,-8); scene.add(guardiao);
+let olho=new THREE.Mesh(new THREE.SphereGeometry(.09,8,8),new THREE.MeshBasicMaterial({color:0xff0000}));
+olho.position.set(0,.8,.45); guardiao.add(olho);
+
+let teclas={},yaw=0,pitch=0,pegas=0,jogando=false,frenteTouch=false,trasTouch=false;
+addEventListener('keydown',e=>teclas[e.key.toLowerCase()]=true);
+addEventListener('keyup',e=>teclas[e.key.toLowerCase()]=false);
+document.getElementById('msg').onclick=e=>{e.target.style.display='none';jogando=true;};
+let ultimo=null;
+addEventListener('touchmove',e=>{
+  let t=e.touches[0];
+  if(ultimo){yaw-=(t.clientX-ultimo.x)*.005;pitch-=(t.clientY-ultimo.y)*.005;pitch=Math.max(-1,Math.min(1,pitch));}
+  ultimo={x:t.clientX,y:t.clientY};
+});
+addEventListener('touchend',()=>ultimo=null);
+addEventListener('mousemove',e=>{if(jogando&&e.buttons){yaw-=e.movementX*.003;pitch-=e.movementY*.003;}});
+function segurar(id,set){
+  let b=document.getElementById(id);
+  b.ontouchstart=e=>{e.preventDefault();set(true)}; b.ontouchend=()=>set(false);
+  b.onmousedown=()=>set(true); b.onmouseup=()=>set(false);
+}
+segurar('frente',v=>frenteTouch=v); segurar('tras',v=>trasTouch=v);
+
+function colide(x,z){
+  return paredes.some(p=>{
+    let w=p.geometry.parameters.width/2+.4, d=p.geometry.parameters.depth/2+.4;
+    return Math.abs(x-p.position.x)<w && Math.abs(z-p.position.z)<d;
+  });
+}
+function fim(texto){
+  jogando=false;
+  let m=document.getElementById('msg'); m.innerHTML=texto+'<br><small style="font-size:18px">Recarregue para jogar de novo</small>';
+  m.style.display='flex';
+}
+function loop(){
+  requestAnimationFrame(loop);
+  if(jogando){
+    let vel=.07, dx=0,dz=0;
+    if(teclas
