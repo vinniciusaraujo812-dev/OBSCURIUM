@@ -26,3 +26,16 @@ caixa(4.5,0.4,4,2.6,0.8,1.1,0x334455);caixa(5,0.9,-5,1,1.8,0.6,0x553311);caixa(-
 var chave=new THREE.Mesh(new THREE.TorusGeometry(0.16,0.05,10,20),new THREE.MeshBasicMaterial({color:0xffcc00}));chave.position.set(-4.5,1.15,-4.5);scene.add(chave);
 var yaw=0,pitch=0,temChave=false,jogando=false,teclas={};
 function segurar(id,n){var b=document.getElementById(id);b.addEventListener('touchstart',function(e){e.preventDefault();teclas[n]=true;});b.addEventListener('touchend',function(e){e.preventDefault();teclas
+segurar('bCima','cima');segurar('bBaixo','baixo');segurar('bEsq','esq');segurar('bDir','dir');
+var uX=null,uY=null;
+document.addEventListener('touchstart',function(e){var t=e.changedTouches[0];if(t.clientX>innerWidth*0.35&&t.clientY<innerHeight*0.75){uX=t.clientX;uY=t.clientY;}});
+document.addEventListener('touchmove',function(e){if(uX===null)return;var t=e.changedTouches[0];yaw-=(t.clientX-uX)*0.005;pitch-=(t.clientY-uY)*0.005;pitch=Math.max(-1.2,Math.min(1.2,pitch));uX=t.clientX;uY=t.clientY;});
+document.addEventListener('touchend',function(){uX=null;uY=null;});
+document.getElementById('bLanterna').onclick=function(){ligada=!ligada;lanterna.intensity=ligada?1.6:0;};
+document.getElementById('bPegar').onclick=function(){var d1=camera.position.distanceTo(chave.position);var d2=Math.abs(camera.position.x)+Math.abs(camera.position.z-6.2);if(!temChave&&d1<2.2){temChave=true;scene.remove(chave);document.getElementById('objetivo').textContent='Objetivo: fuja pela porta da frente';alert('Você pegou a chave!');}else if(temChave&&d2<2.2){document.getElementById('objetivo').textContent='Você escapou! FIM';alert('Você escapou da casa!');}else{alert(temChave?'Chegue perto da porta da frente.':'Nada para pegar aqui. Procure a chave dourada.');}};
+document.getElementById('jogar').onclick=function(){document.getElementById('menu').style.display='none';document.getElementById('objetivo').style.display='block';document.getElementById('mira').style.display='block';document.getElementById('controles').style.display='grid';document.getElementById('acoes').style.display='flex';jogando=true;};
+function animar(){requestAnimationFrame(animar);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;if(jogando){var v=0.07,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);if(teclas.cima){camera.position.x+=fx*v;camera.position.z+=fz*v;}if(teclas.baixo){camera.position.x-=fx*v;camera.position.z-=fz*v;}if(teclas.dir){camera.position.x+=rx*v;camera.position.z+=rz*v;}if(teclas.esq){camera.position.x-=rx*v;camera.position.z-=rz*v;}camera.position.x=Math.max(-6.4,Math.min(6.4,camera.position.x));camera.position.z=Math.max(-6.4,Math.min(6.4,camera.position.z));}chave.rotation.y+=0.05;lanterna.position.copy(camera.position);var dir=new THREE.Vector3();camera.getWorldDirection(dir);lanterna.target.position.copy(camera.position).add(dir.multiplyScalar(6));renderer.render(scene,camera);}
+animar();
+addEventListener('resize',function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script></body></html>
+</script></body></html>
