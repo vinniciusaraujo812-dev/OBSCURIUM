@@ -31,7 +31,7 @@ canvas{display:block}
 <div id="msg"><div class="menu">
 <h1>OBSCURIUM</h1>
 <button onclick="document.getElementById('msg').style.display='none';document.getElementById('controles').style.display='grid';document.getElementById('acoes').style.display='flex';document.getElementById('objetivo').style.display='block';jogando=true">▶ JOGAR</button>
-<button id="btnOpcoes" onclick="abrirOpcoes()">⚙ OPÇÕES</button>
+<button onclick="var p=document.getElementById('painel');p.style.display=p.style.display=='block'?'none':'block'">⚙ OPÇÕES</button>
 <div id="painel">
 <label id="txtSens">Sensibilidade</label>
 <input type="range" min="1" max="10" value="5" oninput="sensibilidade=this.value/1000">
