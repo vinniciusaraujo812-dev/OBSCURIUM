@@ -1,56 +1,28 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
+<html lang="pt-BR"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>OBSCURIUM</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
-body{overflow:hidden;background:#000}
-canvas{display:block}
-#msg{position:fixed;inset:0;z-index:20;display:flex;align-items:center;padding-left:24px;background:radial-gradient(circle,rgba(40,0,0,.35),rgba(0,0,0,.92))}
-.menu{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
-.menu h1{font-size:44px;color:#cfcfcf;text-shadow:0 0 18px #f00,3px 3px 0 #000;margin-bottom:12px;letter-spacing:3px}
-.menu button{width:280px;padding:20px;font-size:28px;text-align:left;background:#1a1a1a;border:3px solid #7a0000;border-radius:8px;color:#eee;font-weight:bold}
-#painel{display:none;background:rgba(0,0,0,.85);color:#fff;padding:16px;border-radius:10px;width:280px;border:1px solid #7a0000}
-#painel label{display:block;margin:12px 0 6px;font-size:18px;font-weight:bold}
-#painel select,#painel input{width:100%;padding:10px;font-size:18px;border-radius:6px}
-#objetivo{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:6;display:none;color:#fff;background:rgba(0,0,0,.6);padding:10px 16px;border-radius:10px;font-size:17px;text-align:center;width:92%}
-#mira{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;font-size:24px;z-index:5;display:none}
-#controles{position:fixed;left:14px;bottom:18px;z-index:6;display:none;grid-template-columns:62px 62px 62px;gap:6px}
-#controles button{height:62px;font-size:26px;background:rgba(0,0,0,.5);color:#fff;border:2px solid #888;border-radius:14px}
-#acoes{position:fixed;right:14px;bottom:18px;z-index:6;display:none;flex-direction:column;gap:8px}
-#acoes button{width:96px;height:62px;font-size:17px;background:rgba(60,0,0,.65);color:#fff;border:2px solid #aaa;border-radius:14px}
-#fim{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;background:#000;color:#fff;text-align:center;padding:20px}
-#fim h1{font-size:42px;color:#c00}
-#fim button{padding:16px 34px;font-size:22px;background:#1a1a1a;color:#fff;border:3px solid #7a0000;border-radius:8px}
-</style>
-</head>
-<body>
-
-<div id="msg"><div class="menu">
-<h1>OBSCURIUM</h1>
-<button onclick="document.getElementById('msg').style.display='none';document.getElementById('controles').style.display='grid';document.getElementById('acoes').style.display='flex';document.getElementById('objetivo').style.display='block';jogando=true">▶ JOGAR</button>
-<button onclick="var p=document.getElementById('painel');p.style.display=p.style.display=='block'?'none':'block'">⚙ OPÇÕES</button>
-<div id="painel">
-<label id="txtSens">Sensibilidade</label>
-<input type="range" min="1" max="10" value="5" oninput="sensibilidade=this.value/1000">
-<label id="txtIdioma">Linguagem</label>
-<select onchange="trocarIdioma(this.value)">
-<option value="pt">Português</option><option value="en">English</option><option value="es">Español</option>
-</select>
-<label id="txtDif">Dificuldade</label>
-<select onchange="trocarDificuldade(this.value)">
-<option value="facil">Fácil</option><option value="normal" selected>Normal</option><option value="dificil">Difícil</option>
-</select>
-</div>
-</div></div>
-
-<div id="objetivo">Ache a chave e fuja pela porta da frente</div>
-<div id="mira">•</div>
-<div id="controles">
-<span></span><button ontouchstart="segurar('frente',1)" ontouchend="segurar('frente',0)">▲</button><span></span>
-<button ontouchstart="segurar('esquerda',1)" ontouchend="segurar('esquerda',0)">◀</button>
-<button ontouchstart="segurar('tras',1)" ontouchend="segurar('tras',
-
-<script>var _l=setInterval(function(){try{scene.fog=null;scene.add(new THREE.AmbientLight(0xffffff,1.2));clearInterval(_l);}catch(e){}},500);</script>
+<style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:Arial;touch-action:none}canvas{display:block}#menu{position:fixed;inset:0;background:#050505;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;text-align:center}#menu h1{font-size:42px;letter-spacing:6px;color:#c00}#menu p{color:#aaa;margin:15px}#jogar{background:#900;color:#fff;border:none;padding:16px 50px;font-size:20px;border-radius:10px}#objetivo{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;padding:8px 16px;border-radius:20px;z-index:5;display:none;white-space:nowrap}#mira{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;font-size:22px;z-index:5;display:none}#controles{position:fixed;left:15px;bottom:15px;z-index:6;display:none;grid-template-columns:60px 60px 60px;grid-template-rows:60px 60px;gap:5px}#controles button,#acoes button{background:rgba(255,255,255,.18);color:#fff;border:2px solid rgba(255,255,255,.4);border-radius:14px;font-size:22px}#acoes{position:fixed;right:15px;bottom:25px;z-index:6;display:none;flex-direction:column;gap:12px}#acoes button{width:95px;height:60px;font-size:16px}#bCima{grid-column:2}#bEsq{grid-column:1;grid-row:2}#bBaixo{grid-column:2;grid-row:2}#bDir{grid-column:3;grid-row:2}</style>
+</head><body>
+<div id="menu"><h1>OBSCURIUM</h1><p>Encontre a chave e fuja da casa.</p><button id="jogar">JOGAR</button></div>
+<div id="objetivo">Objetivo: encontre a chave</div><div id="mira">+</div>
+<div id="controles"><button id="bCima">▲</button><button id="bEsq">◀</button><button id="bBaixo">▼</button><button id="bDir">▶</button></div>
+<div id="acoes"><button id="bLanterna">Lanterna</button><button id="bPegar">Pegar</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+var scene=new THREE.Scene();scene.background=new THREE.Color(0x111111);
+var camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.1,100);camera.position.set(0,1.6,5.5);
+var renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,0.75));
+var luz=new THREE.PointLight(0xffdd99,1.1,25);luz.position.set(0,2.8,0);scene.add(luz);
+var lanterna=new THREE.SpotLight(0xffffff,1.6,18,0.55,0.4);scene.add(lanterna);scene.add(lanterna.target);var ligada=true;
+function caixa(x,y,z,w,h,d,cor){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:cor}));m.position.set(x,y,z);scene.add(m);return m;}
+caixa(0,-0.05,0,14,0.1,14,0x5a4230);caixa(0,3.1,0,14,0.1,14,0x333333);
+caixa(0,1.5,-7,14,3,0.3,0x8a7a66);caixa(-7,1.5,0,0.3,3,14,0x8a7a66);caixa(7,1.5,0,0.3,3,14,0x8a7a66);
+caixa(-4.5,1.5,7,5,3,0.3,0x8a7a66);caixa(4.5,1.5,7,5,3,0.3,0x8a7a66);caixa(0,2.75,7,4,0.5,0.3,0x8a7a66);
+caixa(3,1.5,1,6,3,0.25,0x77664f);caixa(-3,1.5,-2,0.25,3,6,0x77664f);
+caixa(0,1.25,7,1.6,2.5,0.15,0x4a2c14);caixa(-4.5,0.45,-4.5,2.4,0.9,1.2,0x6b4a2a);
+caixa(4.5,0.4,4,2.6,0.8,1.1,0x334455);caixa(5,0.9,-5,1,1.8,0.6,0x553311);caixa(-5.5,0.75,3.5,1.6,1.5,0.8,0x444444);
+var chave=new THREE.Mesh(new THREE.TorusGeometry(0.16,0.05,10,20),new THREE.MeshBasicMaterial({color:0xffcc00}));chave.position.set(-4.5,1.15,-4.5);scene.add(chave);
+var yaw=0,pitch=0,temChave=false,jogando=false,teclas={};
+function segurar(id,n){var b=document.getElementById(id);b.addEventListener('touchstart',function(e){e.preventDefault();teclas[n]=true;});b.addEventListener('touchend',function(e){e.preventDefault();teclas
