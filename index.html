@@ -1,100 +1,175 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>OBSCURIUM</title>
-#msg{justify-content:flex-start;padding-left:24px;background:rgba(0,0,0,.25)}
-.menu{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
-.menu h1{font-size:42px;color:#e8d5a8;text-shadow:3px 3px 0 #000;margin:0 0 10px}
-.menu button{width:220px;padding:14px;font-size:22px;text-align:left;background:#d8c49a;border:3px solid #000;border-radius:6px;color:#222;font-weight:bold}
-#opcoes{background:rgba(0,0,0,.7);color:#fff;padding:10px;border-radius:8px;max-width:240px}
-  <style>
-body{margin:0;overflow:hidden;background:#000;font-family:Arial}
-#hud{position:fixed;top:10px;left:0;right:0;text-align:center;color:#fff;font-size:22px;text-shadow:2px 2px #000;z-index:2}
-#msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:32px;text-align:center;background:rgba(0,0,0,.7);z-index:3}
-.btn{position:fixed;bottom:20px;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.25);color:#fff;font-size:28px;border:2px solid #fff;z-index:2}
-#frente{left:20px}#tras{left:110px}
-</style></head><body>
-<div id="hud">🔑 0/5 &nbsp; OBSCURIUM</div>
-<div id="msg"><div class="menu"><h1>OBSCURIUM</h1><button id="btnJogar">▶ Jogar</button><button id="btnOpcoes">⚙ Opções</button><p id="opcoes" style="display:none">Arraste para olhar, use os botões para andar e toque nos blocos para quebrar e colocar.</p></div></div>
-<button class="btn" id="frente">▲</button><button class="btn" id="tras">▼</button>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{overflow:hidden;background:#87ceeb}
+canvas{display:block}
+#msg{position:fixed;inset:0;z-index:10;display:flex;align-items:center;padding-left:24px;background:rgba(0,0,0,.25)}
+.menu{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.menu h1{font-size:46px;color:#e8d5a8;text-shadow:3px 3px 0 #000;margin-bottom:12px;letter-spacing:2px}
+.menu button{width:280px;padding:20px;font-size:28px;text-align:left;background:#d8c49a;border:3px solid #000;border-radius:8px;color:#222;font-weight:bold}
+.menu button:active{background:#bfae86}
+#painel{display:none;background:rgba(0,0,0,.75);color:#fff;padding:16px;border-radius:10px;width:280px}
+#painel label{display:block;margin:12px 0 6px;font-size:18px;font-weight:bold}
+#painel select,#painel input{width:100%;padding:10px;font-size:18px;border-radius:6px}
+#controles{position:fixed;left:14px;bottom:14px;z-index:5;display:none;grid-template-columns:60px 60px 60px;gap:6px}
+#controles button,#acoes button{height:60px;font-size:24px;background:rgba(0,0,0,.45);color:#fff;border:2px solid #fff;border-radius:12px}
+#acoes{position:fixed;right:14px;bottom:14px;z-index:5;display:none;flex-direction:column;gap:8px}
+#acoes button{width:110px;font-size:17px}
+#mira{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;font-size:26px;z-index:4;display:none;text-shadow:1px 1px 0 #000}
+</style>
+</head>
+<body>
+<div id="msg">
+<div class="menu">
+<h1>OBSCURIUM</h1>
+<button id="btnJogar" onclick="jogar()">▶ JOGAR</button>
+<button id="btnOpcoes" onclick="abrirOpcoes()">⚙ OPÇÕES</button>
+<div id="painel">
+<label id="txtSens">Sensibilidade</label>
+<input id="sens" type="range" min="1" max="10" value="5" oninput="sensibilidade=this.value/1000">
+<label id="txtIdioma">Linguagem</label>
+<select id="idioma" onchange="trocarIdioma(this.value)">
+<option value="pt">Português</option>
+<option value="en">English</option>
+<option value="es">Español</option>
+</select>
+<label id="txtDif">Dificuldade</label>
+<select id="dificuldade" onchange="trocarDificuldade(this.value)">
+<option value="facil">Fácil</option>
+<option value="normal" selected>Normal</option>
+<option value="dificil">Difícil</option>
+</select>
+</div>
+</div>
+</div>
+
+<div id="mira">+</div>
+<div id="controles">
+<span></span><button ontouchstart="segurar('frente',1)" ontouchend="segurar('frente',0)">▲</button><span></span>
+<button ontouchstart="segurar('esquerda',1)" ontouchend="segurar('esquerda',0)">◀</button>
+<button ontouchstart="segurar('tras',1)" ontouchend="segurar('tras',0)">▼</button>
+<button ontouchstart="segurar('direita',1)" ontouchend="segurar('direita',0)">▶</button>
+</div>
+<div id="acoes">
+<button id="btnPular" onclick="pular()">Pular</button>
+<button id="btnQuebrar" onclick="quebrar()">Quebrar</button>
+<button id="btnColocar" onclick="colocar()">Colocar</button>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-let scene=new THREE.Scene(); scene.fog=new THREE.Fog(0x000000,1,18);
-let camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,100);
-let renderer=new THREE.WebGLRenderer(); renderer.setSize(innerWidth,innerHeight);
+var jogando=false,sensibilidade=0.005,velocidade=0.09;
+var textos={
+pt:{jogar:"▶ JOGAR",opcoes:"⚙ OPÇÕES",sens:"Sensibilidade",idioma:"Linguagem",dif:"Dificuldade",pular:"Pular",quebrar:"Quebrar",colocar:"Colocar"},
+en:{jogar:"▶ PLAY",opcoes:"⚙ OPTIONS",sens:"Sensitivity",idioma:"Language",dif:"Difficulty",pular:"Jump",quebrar:"Break",colocar:"Place"},
+es:{jogar:"▶ JUGAR",opcoes:"⚙ OPCIONES",sens:"Sensibilidad",idioma:"Idioma",dif:"Dificultad",pular:"Saltar",quebrar:"Romper",colocar:"Colocar"}
+};
+function jogar(){
+document.getElementById('msg').style.display='none';
+document.getElementById('controles').style.display='grid';
+document.getElementById('acoes').style.display='flex';
+document.getElementById('mira').style.display='block';
+jogando=true;
+}
+function abrirOpcoes(){
+var p=document.getElementById('painel');
+p.style.display=p.style.display=='block'?'none':'block';
+}
+function trocarIdioma(l){
+var t=textos[l];
+btnJogar.textContent=t.jogar;btnOpcoes.textContent=t.opcoes;
+txtSens.textContent=t.sens;txtIdioma.textContent=t.idioma;txtDif.textContent=t.dif;
+btnPular.textContent=t.pular;btnQuebrar.textContent=t.quebrar;btnColocar.textContent=t.colocar;
+}
+function trocarDificuldade(d){
+if(d=='facil'){velocidade=0.07;scene.background=new THREE.Color(0x87ceeb)}
+if(d=='normal'){velocidade=0.09;scene.background=new THREE.Color(0x87ceeb)}
+if(d=='dificil'){velocidade=0.12;scene.background=new THREE.Color(0x111133)}
+}
+
+var scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87ceeb);
+var camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.1,200);
+camera.position.set(0,2.7,8);
+var renderer=new THREE.WebGLRenderer();
+renderer.setSize(innerWidth,innerHeight);
 document.body.appendChild(renderer.domElement);
-camera.position.set(0,1.6,8);
+scene.add(new THREE.AmbientLight(0xffffff,0.8));
+var sol=new THREE.DirectionalLight(0xffffff,0.7);
+sol.position.set(10,20,10);scene.add(sol);
 
-let luz=new THREE.SpotLight(0xfff2cc,2,20,.6,.4); scene.add(luz); scene.add(luz.target);
-scene.add(new THREE.AmbientLight(0x222233,.6));
-
-// chão
-let chao=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:0x333333}));
-chao.rotation.x=-Math.PI/2; scene.add(chao);
-
-// paredes: salas quadradas (x,z,largura,profundidade)
-let paredes=[];
-function parede(x,z,w,d){
-  let m=new THREE.Mesh(new THREE.BoxGeometry(w,3,d),new THREE.MeshStandardMaterial({color:0x555566}));
-  m.position.set(x,1.5,z); scene.add(m); paredes.push(m);
+var blocos=[];
+function bloco(x,y,z,cor){
+var m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:cor}));
+m.position.set(x,y,z);scene.add(m);blocos.push(m);return m;
 }
-// contorno da casa
-parede(0,-10,22,1); parede(0,10,22,1); parede(-10,0,1,22); parede(10,0,1,22);
-// divisórias com vãos (portas)
-parede(-6,-3,8,1); parede(6,-3,8,1);
-parede(-6,4,8,1);  parede(6,4,8,1);
-parede(-3,-6.5,1,7); parede(3,0.5,1,7);
+for(var x=-12;x<=12;x++)for(var z=-12;z<=12;z++)bloco(x,0,z,(x+z)%2?0x58a83c:0x4f9c36);
+for(var i=0;i<10;i++){
+var tx=Math.floor(Math.random()*20)-10,tz=Math.floor(Math.random()*20)-10;
+bloco(tx,1,tz,0x7a5230);bloco(tx,2,tz,0x7a5230);
+bloco(tx,3,tz,0x2e7d32);bloco(tx+1,3,tz,0x2e7d32);bloco(tx-1,3,tz,0x2e7d32);bloco(tx,3,tz+1,0x2e7d32);bloco(tx,3,tz-1,0x2e7d32);bloco(tx,4,tz,0x388e3c);
+}
 
-// porta de saída
-let saida=new THREE.Mesh(new THREE.BoxGeometry(2,3,.3),new THREE.MeshStandardMaterial({color:0x8b0000}));
-saida.position.set(0,1.5,-9.4); scene.add(saida);
-
-// chaves
-let chaves=[];
-[[-8,-8],[8,-8],[-8,1],[8,7],[0,-6]].forEach(p=>{
-  let k=new THREE.Mesh(new THREE.TorusGeometry(.25,.08,8,16),new THREE.MeshStandardMaterial({color:0xffd700,emissive:0x664400}));
-  k.position.set(p[0],1,p[1]); scene.add(k); chaves.push(k);
+var yaw=0,pitch=0,teclas={},vy=0,noChao=true;
+function segurar(d,v){teclas[d]=v}
+function pular(){if(noChao){vy=0.18;noChao=false}}
+var ultimoX=null,ultimoY=null;
+addEventListener('touchmove',function(e){
+if(!jogando)return;
+var t=e.touches[0];
+if(t.clientX<innerWidth*0.4&&t.clientY>innerHeight*0.55)return;
+if(ultimoX!==null){
+yaw-=(t.clientX-ultimoX)*sensibilidade*2;
+pitch-=(t.clientY-ultimoY)*sensibilidade*2;
+pitch=Math.max(-1.2,Math.min(1.2,pitch));
+}
+ultimoX=t.clientX;ultimoY=t.clientY;
 });
+addEventListener('touchend',function(){ultimoX=null;ultimoY=null});
 
-// Guardião (cubo alto e escuro por enquanto)
-let guardiao=new THREE.Mesh(new THREE.BoxGeometry(.8,2.4,.8),new THREE.MeshStandardMaterial({color:0x111111}));
-guardiao.position.set(8,1.2,-8); scene.add(guardiao);
-let olho=new THREE.Mesh(new THREE.SphereGeometry(.09,8,8),new THREE.MeshBasicMaterial({color:0xff0000}));
-olho.position.set(0,.8,.45); guardiao.add(olho);
+var ray=new THREE.Raycaster();
+function mirar(){
+ray.setFromCamera(new THREE.Vector2(0,0),camera);
+var hits=ray.intersectObjects(blocos);
+return hits.length&&hits[0].distance<7?hits[0]:null;
+}
+function quebrar(){
+var h=mirar();if(!h)return;
+scene.remove(h.object);
+blocos.splice(blocos.indexOf(h.object),1);
+}
+function colocar(){
+var h=mirar();if(!h)return;
+var p=h.object.position.clone().add(h.face.normal);
+bloco(p.x,p.y,p.z,0x9c6b30);
+}
 
-let teclas={},yaw=0,pitch=0,pegas=0,jogando=false,frenteTouch=false,trasTouch=false;
-addEventListener('keydown',e=>teclas[e.key.toLowerCase()]=true);
-addEventListener('keyup',e=>teclas[e.key.toLowerCase()]=false);
-document.getElementById('btnJogar').onclick=function(){document.getElementById('msg').style.display='none';jogando=true;};
-document.getElementById('btnOpcoes').onclick=function(){var o=document.getElementById('opcoes');o.style.display=o.style.display=='none'?'block':'none';};
-let ultimo=null;
-addEventListener('touchmove',e=>{
-  let t=e.touches[0];
-  if(ultimo){yaw-=(t.clientX-ultimo.x)*.005;pitch-=(t.clientY-ultimo.y)*.005;pitch=Math.max(-1,Math.min(1,pitch));}
-  ultimo={x:t.clientX,y:t.clientY};
+function animar(){
+requestAnimationFrame(animar);
+if(jogando){
+var frente=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+var lado=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+if(teclas.frente)camera.position.addScaledVector(frente,velocidade);
+if(teclas.tras)camera.position.addScaledVector(frente,-velocidade);
+if(teclas.direita)camera.position.addScaledVector(lado,velocidade);
+if(teclas.esquerda)camera.position.addScaledVector(lado,-velocidade);
+vy-=0.01;camera.position.y+=vy;
+if(camera.position.y<=2.7){camera.position.y=2.7;vy=0;noChao=true}
+camera.rotation.order='YXZ';
+camera.rotation.y=yaw;camera.rotation.x=pitch;
+}
+renderer.render(scene,camera);
+}
+animar();
+addEventListener('resize',function(){
+camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
 });
-addEventListener('touchend',()=>ultimo=null);
-addEventListener('mousemove',e=>{if(jogando&&e.buttons){yaw-=e.movementX*.003;pitch-=e.movementY*.003;}});
-function segurar(id,set){
-  let b=document.getElementById(id);
-  b.ontouchstart=e=>{e.preventDefault();set(true)}; b.ontouchend=()=>set(false);
-  b.onmousedown=()=>set(true); b.onmouseup=()=>set(false);
-}
-segurar('frente',v=>frenteTouch=v); segurar('tras',v=>trasTouch=v);
-
-function colide(x,z){
-  return paredes.some(p=>{
-    let w=p.geometry.parameters.width/2+.4, d=p.geometry.parameters.depth/2+.4;
-    return Math.abs(x-p.position.x)<w && Math.abs(z-p.position.z)<d;
-  });
-}
-function fim(texto){
-  jogando=false;
-  let m=document.getElementById('msg'); m.innerHTML=texto+'<br><small style="font-size:18px">Recarregue para jogar de novo</small>';
-  m.style.display='flex';
-}
-function loop(){
-  requestAnimationFrame(loop);
-  if(jogando){
-    let vel=.07, dx=0,dz=0;
-    if(teclas
+</script>
+</body>
+</html>
