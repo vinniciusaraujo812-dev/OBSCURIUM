@@ -60,7 +60,7 @@ olho.position.set(0,.8,.45); guardiao.add(olho);
 let teclas={},yaw=0,pitch=0,pegas=0,jogando=false,frenteTouch=false,trasTouch=false;
 addEventListener('keydown',e=>teclas[e.key.toLowerCase()]=true);
 addEventListener('keyup',e=>teclas[e.key.toLowerCase()]=false);
-document.getElementById('msg').onclick=e=>{e.target.style.display='none';jogando=true;};
+document.getElementById('msg').onclick=function(){this.style.display='none';jogando=true;};
 let ultimo=null;
 addEventListener('touchmove',e=>{
   let t=e.touches[0];
