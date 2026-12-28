@@ -65,7 +65,8 @@ olho.position.set(0,.8,.45); guardiao.add(olho);
 let teclas={},yaw=0,pitch=0,pegas=0,jogando=false,frenteTouch=false,trasTouch=false;
 addEventListener('keydown',e=>teclas[e.key.toLowerCase()]=true);
 addEventListener('keyup',e=>teclas[e.key.toLowerCase()]=false);
-document.getElementById('msg').onclick=function(){this.style.display='none';jogando=true;};
+document.getElementById('btnJogar').onclick=function(){document.getElementById('msg').style.display='none';jogando=true;};
+document.getElementById('btnOpcoes').onclick=function(){var o=document.getElementById('opcoes');o.style.display=o.style.display=='none'?'block':'none';};
 let ultimo=null;
 addEventListener('touchmove',e=>{
   let t=e.touches[0];
